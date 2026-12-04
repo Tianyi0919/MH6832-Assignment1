@@ -1,0 +1,8 @@
+{
+  "identical_json_on_full_rerun": {
+    "task1.json": true,
+    "task2.json": true,
+    "task3.json": true
+  },
+  "checks_passed": true
+}
