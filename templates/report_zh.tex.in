@@ -1,0 +1,105 @@
+% Chinese companion to the English report; compile with XeLaTeX.
+\documentclass[a4paper,10pt]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{SimSun}{\setmainfont{SimSun}[BoldFont=SimHei]}{\setmainfont{FandolSong-Regular}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage[a4paper,margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\definecolor{headingblue}{HTML}{174778}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={MH6832 作业1中文对照报告}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\sectiontitle}[1]{\par\addvspace{7pt}{\large\bfseries #1}\par\nobreak}
+\begin{document}
+\begin{center}
+{\large\bfseries [MH6832] 金融强化学习}\par
+{\Large\bfseries\color{headingblue}作业1：二项市场中的投资组合优化}\par
+个人作业报告（英文报告的中文对照版）
+\end{center}
+\textbf{姓名}\quad Deng Tianyi\hfill\textbf{学号}\quad [omitted]
+
+\sectiontitle{市场与财富网格}
+选择 $d=10$，初始股价 $P_{i,0}=1$。对 $i=1,\ldots,10$，设置
+\[
+p_i=0.48+0.025(i-1),\quad r_i^+=0.15+0.015(i-1),\quad r_i^-=-0.12-0.01(i-1).
+\]
+各股票及各周的收益相互独立。三个任务统一采用 $L=20$、$x_0=40$、$H=65$，
+$G=\{20,21,\ldots,64\}$，$\alpha=0.03$，$\gamma=0.95$。
+令 $\mathbf1$ 为十维全一向量，$e_i$ 为单位向量，以美元金额定义组合菜单：
+\[
+A1=\mathbf1,\quad A2=2\mathbf1,\quad A3=20e_{10},\quad A4=40e_{10},\quad A5=4\sum_{i=6}^{10}e_i.
+\]
+成本分别为 $(10,20,20,40,20)$，仅允许成本不超过当前财富的动作。菜单用于比较分散投资、集中投资及投资规模。
+在 $x_0$，$A2$ 的周收益均值为 $1.335750$、方差为 $1.401533$；$A1$ 分别为 $0.667875$ 和 $0.350383$，体现更高预期收益伴随更高风险。
+网格允许精确枚举 $2^{10}=1,024$ 种结果；折现因子对应约20周的有效期限。
+使用 $A4$ 时，第10只股票连续三周上涨可使财富 $40\to51\to62\to\mathrm{High}$，概率为 $0.705^3>0$。
+全跌周下任意可行动作均使网格状态下降，连续45个全跌周必然退出。
+奖励使用投影前财富 $Y$，退出交易也计奖励；继续交易的预算仅为 $\lfloor Y\rfloor$，不保留投影余数。
+
+\sectiontitle{任务1：价值迭代}
+从 $v_0=0$ 开始同步更新，当 $\|v_{k+1}-v_k\|_\infty\le10^{-10}$ 时停止，终止状态价值保持为零。
+通过独立二项结果的精确枚举计算期望。
+\par{\centering\includegraphics[width=.9\linewidth,height=1.10in,keepaspectratio]{../figures/value_iteration.pdf}\par}
+\textbf{图1。} $v_k(x_0)$ 随扫描次数 $k$ 的变化（含 $k=0$）。共 @VI_SWEEPS@ 次扫描；
+最终 $v(x_0)=@VI_VALUE@$，贪心组合为 $A5$。
+
+\sectiontitle{任务2：策略迭代}
+初始化所有网格状态的策略为 $A1$。在非终止状态上求解
+$(I-\gamma P_{\pi_j})v_{\pi_j}=r_{\pi_j}$，然后贪心改进。
+若当前动作价值与最大值相差不超过 $10^{-12}$，保留当前动作。
+\par{\centering\includegraphics[width=.9\linewidth,height=1.10in,keepaspectratio]{../figures/policy_iteration.pdf}\par}
+\textbf{图2。} 每轮精确评估后的 $v_{\pi_j}(x_0)$，$j=0,1,2,3$。
+第 @PI_ROUNDS@ 轮策略不再变化，最优值数值基准为 $v^*(x_0)=@PI_VALUE@$。
+
+\textbf{表1。} 部分财富水平在所选策略轮次的组合。
+\begin{center}\begin{tabular}{lccc}\toprule
+财富 & 初始（$j=0$） & 首次改进（$j=1$） & 最终（$j=3$）\\\midrule
+@TABLE1@
+\bottomrule\end{tabular}\end{center}
+全部45个状态的 VI 与 PI 最大价值差为 $1.343\times10^{-9}$，低于所声明的比较精度 $2\times10^{-9}$。
+所有贪心选择一致，没有因平局产生的不同动作；策略评估的最大残差为 $3.56\times10^{-15}$。
+\newpage
+
+\sectiontitle{任务3：首次访问 Monte Carlo 控制}
+三组实验分别从各自的 $\hat q_0=0$、零计数和各状态的贪心动作 $A1$ 开始，平局取菜单编号最小的可行动作。
+每组训练 @N@ 个完整回合。ES 在全部205个可行 $(x,a)$ 对上均匀采样初始对，执行初始动作后遵循当前确定性策略。
+两组 on-policy 实验均从 $x_0$ 出发，从第一个动作起采用固定 $\varepsilon=0.05$ 或 $0.25$，
+动作概率为 $(1-\varepsilon)\mathbf1_{\{a=g(x)\}}+\varepsilon/|A(x)|$。
+市场/动作随机种子分别为：ES 683201/683202；$0.05$ 683211/683212；$0.25$ 683221/683222（NumPy PCG64）。
+每回合内行为策略保持不变。倒序计算 $G_t=R_{t+1}+\gamma G_{t+1}$，仅对正向时间中首次出现的状态—动作对更新增量样本均值。
+全部回报更新后，改进访问过的状态，未访问状态保留原策略。训练仅使用独立股票收益样本，不进行转移核回推。
+
+预实验对每个固定组合从 $x_0$ 模拟2,000回合，不可行时回退至 $A1$；市场种子为3100、3110、3120、3130、3140，动作种子各加1。
+$A1$ 至 $A5$ 的平均长度为143.76、30.21、12.15、36.69、16.37周，预实验最长414周。
+所有回合均模拟至退出，无截断。ES、$0.05$、$0.25$ 的训练最长回合分别为644、450、327周。
+
+\par{\centering\includegraphics[width=.95\linewidth,height=2.25in,keepaspectratio]{../figures/exploration_sensitivity.pdf}\par}
+\textbf{图3。} 在 $n=100,1{,}000,5{,}000,20{,}000,50{,}000,100{,}000$ 处的价值差距
+$v^*(x_0)-v_{\pi_n}(x_0)$。冻结策略均从 $x_0$ 按已知分布求解线性方程评估；两条 $\varepsilon$-greedy 曲线保留探索。
+各曲线首末检查点的贪心组合：@FIRSTLAST@。最终差距（ES、$0.05$、$0.25$）为 @GAPS@。
+
+增加训练通常减少估计误差，但采样控制不保证逐次改进（$0.05$ 曲线初期差距上升）。
+本实验较大的固定 $\varepsilon$ 对应更大最终差距：即使已学到较好动作，探索仍可能执行导致提前退出的动作。
+ES 对每个可行对至少采样441次；$0.05$ 实验仍有未访问对，说明有限预算下覆盖不足。
+ES 在 $x_0$ 的贪心动作 $A3$ 与基准 $A5$ 不同，但整体价值差距较小。
+这些是各一组固定种子结果，不能据此断言探索率的普遍排名或算法必然收敛。
+
+\textbf{表2。} 从 $x_0$ 对最终策略分别测试 @TESTN@ 个全新完整回合。
+\begin{center}\begin{tabular}{lccc}\toprule
+策略 & $Y_\tau<L$ 比例 & $Y_\tau\ge H$ 比例 & 平均 $\tau$（周）\\\midrule
+@TABLE2_ZH@
+\bottomrule\end{tabular}\end{center}
+市场/动作测试种子：ES 990001/990002；$\varepsilon=0.25$ 990101/990102，与训练相互独立。
+两种策略的贪心部分在财富50均选择 $A1$。ES 确定性执行这个低成本分散组合；
+$\varepsilon=0.25$ 以0.8概率执行 $A1$，其他每个动作概率均为0.05。
+额外执行 $A3/A4$ 有助于解释较快的上界退出、较少的累计效用周数及较低的折现价值。
+ES 样本中的下界退出比例为零不代表真实风险为零，其精确下界退出概率约为 $6.98\times10^{-6}$；
+$\varepsilon=0.25$ 对应约 $1.59\times10^{-4}$。
+
+\sectiontitle{说明}
+使用其他同学代码或工作：None。计算与文稿辅助：OpenAI Codex。
+方法依据课程第3至4讲及 Sutton and Barto（2018，第2版）第4.1--4.4、5.3--5.4节。
+\end{document}
