@@ -6,11 +6,11 @@ This project compares three methods for portfolio selection in one finite,
 time-homogeneous Markov decision process (MDP). The objective is to maximize
 expected cumulative discounted utility until wealth exits the interval:
 
-\[
+$$
 v^*(x)=\max_\pi\mathbb{E}_\pi\left[
 \sum_{t=0}^{\tau-1}\gamma^t U_\alpha(Y_{t+1})\mid X_0=x\right],
 \qquad U_\alpha(y)=1-e^{-\alpha y}.
-\]
+$$
 
 - **Task 1: Value Iteration.** Apply synchronous Bellman optimality updates
   using the known return distribution.
@@ -23,35 +23,6 @@ All tasks share the same market, grid, portfolio menu, utility and discount
 factor. The PDF report is submitted separately.
 
 ## 2. Repository Structure
-
-```text
-MH6832-Assignment1/
-|-- README.md
-|-- common.py
-|-- task1.py
-|-- task2.py
-|-- task3.py
-|-- run_all.py
-|-- verify.py
-|-- requirements.txt
-|-- requirements-tested.txt
-|-- .gitignore
-|-- figures/
-|   |-- value_iteration.pdf / .png
-|   |-- policy_iteration.pdf / .png
-|   `-- exploration_sensitivity.pdf / .png
-`-- results/
-    |-- task1.json
-    |-- task2.json
-    |-- task3.json
-    |-- market.json
-    |-- verification.json
-    |-- reproducibility.json
-    |-- table1.csv
-    |-- table2.csv
-    |-- checkpoints.csv
-    `-- pilot.csv
-```
 
 | File or directory | Purpose |
 |---|---|
@@ -98,7 +69,7 @@ python3 -m venv .venv
 To match the tested package versions exactly, replace `requirements.txt`
 with `requirements-tested.txt`. Below, `python` denotes the environment's
 Python executable, such as `.\.venv\Scripts\python.exe` on Windows or
-`.venv/bin/python` on macOS/Linux. LaTeX is not needed to run the experiments.
+`.venv/bin/python` on macOS/Linux.
 
 ## 4. MDP Model Specification
 
@@ -344,6 +315,3 @@ A complete second run with the same settings and seeds produced identical
 PDF metadata may differ across runs. JSON preserves unrounded values,
 while displayed report/CSV values may be rounded.
 
-Methods follow MH6832 lectures 3-4 and Sutton and Barto,
-*Reinforcement Learning: An Introduction*, 2nd edition (2018),
-Sections 4.1-4.4 and 5.3-5.4.
