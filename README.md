@@ -55,7 +55,6 @@ Open a terminal in the downloaded repository directory. Windows PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe run_all.py
 ```
 
 macOS/Linux:
@@ -63,13 +62,15 @@ macOS/Linux:
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python run_all.py
 ```
 
 To match the tested package versions exactly, replace `requirements.txt`
 with `requirements-tested.txt`. Below, `python` denotes the environment's
 Python executable, such as `.\.venv\Scripts\python.exe` on Windows or
 `.venv/bin/python` on macOS/Linux.
+
+Setup is now complete. Use Section 5 to run an individual task, or optionally
+run all tasks using Section 5.4.
 
 ## 4. MDP Model Specification
 
