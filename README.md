@@ -1,5 +1,8 @@
 # MH6832 Assignment 1: Portfolio Optimization in a Binomial Market
 
+**Name:** Deng Tianyi  
+**Matriculation Number:** G2603106E
+
 ## 1. Project Overview
 
 This project compares three methods for portfolio selection in one finite,
